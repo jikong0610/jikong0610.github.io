@@ -2,8 +2,13 @@
   {
     "id": "Honey",
     "name": "꿀 추가",
-    "price": 2000,
+    "price": 0,
     "emoji": "🍯"
+  },
+  {
+    "id": "Mix",
+    "name": "섞기",
+    "price": 0,
+    "emoji": "🦮"
   }
-  
 ]
