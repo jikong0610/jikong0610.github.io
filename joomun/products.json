@@ -1,27 +1,9 @@
 [
   {
-    "id": "Cookie",
-    "name": "쿠키",
+    "id": "Honey",
+    "name": "꿀 추가",
     "price": 2000,
-    "emoji": "🍪"
-  },
-  {
-    "id": "AppleJugo",
-    "name": "사과주스",
-    "price": 2000,
-    "emoji": "🍷"
-  },
-  {
-    "id": "Yakurut",
-    "name": "야쿠르트",
-    "price": 2000,
-    "emoji": "🍹"
-  },
-  {
-    "id": "Cookie",
-    "name": "호텔 입장권",
-    "price": 2147483647,
-    "emoji": "🎫"
+    "emoji": "🍯"
   }
   
 ]
