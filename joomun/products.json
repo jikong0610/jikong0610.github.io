@@ -3,12 +3,18 @@
     "id": "Honey",
     "name": "꿀 추가",
     "price": 0,
-    "emoji": "🍯"
+    "emoji": "HONEY"
   },
   {
     "id": "Mix",
     "name": "섞기",
     "price": 0,
-    "emoji": "🦮"
+    "emoji": "MIX"
+  },
+  {
+    "id": "Greek",
+    "name": "그릭요거트",
+    "price": 0,
+    "emoji": "YOGURT"
   }
 ]
