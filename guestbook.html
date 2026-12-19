@@ -195,10 +195,12 @@ async function start() {
   try {
     await signInAnonymously(auth);
     ready = true;
-    $("status").textContent = "★ SERVER CONNECTED";
+    $("status").textContent = "SERVER CONNECTED";
     loadMessages();
   } catch (error) {
-    $("status").textContent = "연결 실패: " + error.message;
+    console.error("Firebase Error:", error);
+    $("status").textContent =
+      error.code + " : " + error.message;
   }
 }
 
