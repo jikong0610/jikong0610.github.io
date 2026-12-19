@@ -7,14 +7,16 @@
 <title>Retro Guestbook 2.0</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  padding: 20px 10px;
+  padding: 25px 12px;
   background: #17152b;
-  font-family: "Courier New", monospace;
   color: #29205b;
+  font-family: "Courier New", monospace;
 }
 
 .window {
@@ -22,13 +24,15 @@ body {
   margin: auto;
   background: #eeeaff;
   border: 4px ridge #aaa2d0;
-  box-shadow: 8px 8px #080817;
+  box-shadow: 8px 8px 0 #080817;
 }
 
 .titlebar {
-  padding: 12px;
+  display: flex;
+  justify-content: space-between;
   background: linear-gradient(90deg,#302078,#8064c7);
   color: white;
+  padding: 12px;
   font-weight: bold;
 }
 
@@ -36,14 +40,17 @@ body {
   text-align: center;
   padding: 25px 12px;
   background: #d8d0ff;
+  border-bottom: 3px double #7662b5;
 }
 
 .hero h1 {
   font-size: 36px;
   color: #452caa;
+  text-shadow: 2px 2px white;
 }
 
 .marquee {
+  margin-top: 20px;
   padding: 10px;
   background: #20184e;
   color: #ffe66d;
@@ -60,12 +67,15 @@ input, textarea {
   width: 100%;
   padding: 12px;
   margin: 10px 0;
+  background: white;
   border: 2px inset #aaa;
   font-family: inherit;
+  font-size: 14px;
 }
 
 textarea {
   min-height: 100px;
+  resize: vertical;
 }
 
 button {
@@ -78,8 +88,13 @@ button {
   cursor: pointer;
 }
 
+button:active {
+  border-style: inset;
+}
+
 button:disabled {
   opacity: .6;
+  cursor: wait;
 }
 
 .entry {
@@ -90,6 +105,10 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+.entry strong {
+  color: #4933a0;
+}
+
 .entry small {
   display: block;
   color: #888;
@@ -98,6 +117,7 @@ button:disabled {
 
 .entry p {
   white-space: pre-wrap;
+  line-height: 1.5;
 }
 
 footer {
@@ -106,11 +126,27 @@ footer {
   background: #302078;
   color: #ffe66d;
   font-size: 12px;
+  line-height: 2;
+}
+
+#status {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+#count {
+  font-weight: bold;
+  font-size: 13px;
 }
 
 @media(max-width:480px) {
-  .hero h1 { font-size: 28px; }
-  section { padding: 14px; }
+  .hero h1 {
+    font-size: 28px;
+  }
+
+  section {
+    padding: 14px;
+  }
 }
 </style>
 </head>
@@ -120,46 +156,65 @@ footer {
 <main class="window">
 
 <header class="titlebar">
-★ RETRO GUESTBOOK 2.0 ★
+  <span>★ RETRO GUESTBOOK 2.0 ★</span>
+  <span>_ □ X</span>
 </header>
 
 <div class="hero">
-<h1>WELCOME!</h1>
-<p>★ 방문해 주셔서 감사합니다 ★</p>
-<div class="marquee">
-✨ PLEASE LEAVE A MESSAGE ✨
-</div>
+  <h1>WELCOME!</h1>
+  <p>★ 방문해 주셔서 감사합니다 ★</p>
+  <div class="marquee">
+    ✨ PLEASE LEAVE A MESSAGE ✨
+  </div>
 </div>
 
 <section>
-<h2>✉ 방명록 작성</h2>
+  <h2>✉ 방명록 작성</h2>
 
-<input id="name" maxlength="30"
-placeholder="이름">
+  <input
+    id="name"
+    type="text"
+    maxlength="30"
+    placeholder="이름을 입력하세요"
+  >
 
-<textarea id="message" maxlength="500"
-placeholder="메시지를 남겨주세요..."></textarea>
+  <textarea
+    id="message"
+    maxlength="500"
+    placeholder="메시지를 남겨주세요..."
+  ></textarea>
 
-<button id="submitBtn">WRITE MESSAGE ▶</button>
-<p id="status"></p>
+  <button id="submitBtn" disabled>
+    WRITE MESSAGE ▶
+  </button>
+
+  <p id="status">Firebase 초기화 중...</p>
 </section>
 
 <section>
-<h2>📖 VISITOR MESSAGES</h2>
-<p id="count">불러오는 중...</p>
-<div id="entries"></div>
+  <h2>📖 VISITOR MESSAGES</h2>
+
+  <p id="count">불러오는 중...</p>
+
+  <div id="entries"></div>
 </section>
 
 <footer>
-★ THANK YOU FOR VISITING ★<br>
-RETRO GUESTBOOK 2.0
+  ★ THANK YOU FOR VISITING ★<br>
+  RETRO GUESTBOOK 2.0
 </footer>
 
 </main>
 
 <script type="module">
+
+// ==================================
+// 1. Firebase SDK
+// ==================================
+
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
 import {
   getFirestore,
   collection,
@@ -170,11 +225,19 @@ import {
   onSnapshot,
   serverTimestamp,
   getDocs
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 import {
-  getAuth, signInAnonymously
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+  getAuth,
+  signInAnonymously
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+
+// ==================================
+// 2. Firebase 설정
+// ==================================
 
 const firebaseConfig = {
     apiKey: "AIzaSyAXlmmHB9vzh9pOkY3ZFHKFL72dTHEZ-Hs",
@@ -186,6 +249,11 @@ const firebaseConfig = {
     measurementId: "G-ZQD999QK67"
   };
 
+
+// ==================================
+// 3. 초기화
+// ==================================
+
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
@@ -195,126 +263,292 @@ const guestbook = collection(db, "guestbook");
 const $ = id => document.getElementById(id);
 
 let ready = false;
+let unsubscribe = null;
 
+
+// ==================================
+// 4. 상태 표시
+// ==================================
+
+function setStatus(message) {
+  $("status").textContent = message;
+}
+
+function setError(error, prefix) {
+  console.error(prefix, error);
+
+  const code = error.code || "unknown-error";
+
+  setStatus(prefix + ": " + code);
+}
+
+
+// ==================================
+// 5. Firebase 로그인
+// ==================================
 
 async function start() {
-  const status = $("status");
-  const count = $("count");
 
   try {
-    status.textContent = "① Firebase 초기화 완료";
+    $("count").textContent = "① Firebase 초기화 완료";
 
-    count.textContent = "② 익명 로그인 중...";
+    $("count").textContent = "② 익명 로그인 중...";
 
-    await Promise.race([
-      signInAnonymously(auth),
-      new Promise((_, reject) =>
-        setTimeout(() => reject(
-          new Error("로그인 시간 초과")
-        ), 10000)
-      )
-    ]);
+    await signInAnonymously(auth);
 
     ready = true;
-    status.textContent = "③ Firebase 인증 성공";
 
-    count.textContent = "④ 방명록 불러오는 중...";
+    $("submitBtn").disabled = false;
 
-    loadMessages();
+    setStatus("③ Firebase 인증 성공!");
+
+    await loadMessages();
 
   } catch (error) {
-    console.error("Firebase Error:", error);
 
-    count.textContent = "불러오기 실패!";
-    status.textContent =
-      error.code || error.message;
+    setError(error, "로그인 오류");
+
+    $("count").textContent =
+      "Firebase 로그인 실패";
+
   }
 }
 
 
+// ==================================
+// 6. Firestore 데이터 조회
+// ==================================
+
+async function loadMessages() {
+
+  const entries = $("entries");
+  const count = $("count");
+
+  try {
+
+    count.textContent =
+      "④ Firestore 연결 테스트 중...";
+
+    const q = query(
+      guestbook,
+      limit(50)
+    );
+
+    // 실제 Firestore 읽기 테스트
+    const snapshot = await Promise.race([
+
+      getDocs(q),
+
+      new Promise((_, reject) => {
+        setTimeout(() => {
+          reject(new Error("Firestore 응답 시간 초과"));
+        }, 12000);
+      })
+
+    ]);
+
+    console.log(
+      "Firestore 연결 성공:",
+      snapshot.size
+    );
+
+    count.textContent =
+      "VISITORS: " + snapshot.size;
+
+    // 실시간 데이터 구독
+    unsubscribe = onSnapshot(q, snapshot => {
+
+      renderMessages(snapshot);
+
+    }, error => {
+
+      setError(error, "실시간 Firestore 오류");
+
+      count.textContent =
+        "실시간 조회 실패: " +
+        (error.code || error.message);
+
+    });
+
+  } catch (error) {
+
+    setError(error, "Firestore 조회 실패");
+
+    count.textContent =
+      "읽기 실패: " +
+      (error.code || error.message);
+
+    entries.textContent =
+      "방명록을 불러오지 못했습니다.";
+
+  }
+}
+
+
+// ==================================
+// 7. 방명록 화면 출력
+// ==================================
+
+function renderMessages(snapshot) {
+
+  const entries = $("entries");
+
+  entries.replaceChildren();
+
+  const docs = [...snapshot.docs];
+
+  docs.sort((a, b) => {
+
+    const ta =
+      a.data().createdAt?.toMillis() || 0;
+
+    const tb =
+      b.data().createdAt?.toMillis() || 0;
+
+    return tb - ta;
+
+  });
+
+  $("count").textContent =
+    "VISITORS: " + docs.length + " / 최근 50개";
+
+  if (docs.length === 0) {
+
+    entries.textContent =
+      "아직 방명록이 없습니다! 첫 번째 방문자가 되어 보세요.";
+
+    return;
+
+  }
+
+  docs.forEach(doc => {
+
+    const data = doc.data();
+
+    const entry =
+      document.createElement("article");
+
+    entry.className = "entry";
+
+    const author =
+      document.createElement("strong");
+
+    author.textContent =
+      "★ " + data.name;
+
+    const date =
+      document.createElement("small");
+
+    date.textContent = data.createdAt
+      ? data.createdAt.toDate().toLocaleString("ko-KR")
+      : "시간 확인 중...";
+
+    const message =
+      document.createElement("p");
+
+    message.textContent =
+      data.message;
+
+    entry.append(
+      author,
+      date,
+      message
+    );
+
+    entries.appendChild(entry);
+
+  });
+
+}
+
+
+// ==================================
+// 8. 방명록 등록
+// ==================================
+
 async function addMessage() {
-  const name = $("name").value.trim();
-  const message = $("message").value.trim();
+
+  const name =
+    $("name").value.trim();
+
+  const message =
+    $("message").value.trim();
 
   if (!ready) {
-    $("status").textContent = "서버 연결을 기다려 주세요.";
+
+    setStatus("Firebase 연결을 기다려 주세요.");
+
     return;
+
   }
 
   if (!name || !message) {
-    $("status").textContent = "이름과 내용을 입력하세요!";
+
+    setStatus("이름과 내용을 입력하세요!");
+
     return;
+
+  }
+
+  if (name.length > 30 ||
+      message.length > 500) {
+
+    setStatus("입력 제한을 초과했습니다.");
+
+    return;
+
   }
 
   $("submitBtn").disabled = true;
 
+  setStatus("방명록 등록 중...");
+
   try {
+
     await addDoc(guestbook, {
-      name,
-      message,
+
+      name: name,
+
+      message: message,
+
       createdAt: serverTimestamp()
+
     });
 
     $("name").value = "";
     $("message").value = "";
-    $("status").textContent = "★ 등록 완료!";
+
+    setStatus("★ 방명록 등록 완료!");
+
   } catch (error) {
-    $("status").textContent = "등록 실패: " + error.message;
+
+    setError(error, "등록 오류");
+
   } finally {
+
     $("submitBtn").disabled = false;
+
   }
+
 }
 
-function loadMessages() {
-  const q = query(
-    guestbook,
-    orderBy("createdAt", "desc"),
-    limit(50)
-  );
 
-  onSnapshot(q, snapshot => {
-    $("entries").replaceChildren();
+// ==================================
+// 9. 이벤트
+// ==================================
 
-    $("count").textContent =
-      "VISITORS: " + snapshot.size;
+$("submitBtn").addEventListener(
+  "click",
+  addMessage
+);
 
-    if (snapshot.empty) {
-      $("entries").textContent =
-        "아직 방명록이 없습니다!";
-      return;
-    }
 
-    snapshot.forEach(doc => {
-      const data = doc.data();
-
-      const entry = document.createElement("article");
-      entry.className = "entry";
-
-      const author = document.createElement("strong");
-      author.textContent = "★ " + data.name;
-
-      const date = document.createElement("small");
-      date.textContent = data.createdAt
-        ? data.createdAt.toDate().toLocaleString("ko-KR")
-        : "시간 확인 중...";
-
-      const message = document.createElement("p");
-      message.textContent = data.message;
-
-      entry.append(author, date, message);
-      $("entries").appendChild(entry);
-    });
-    }, error => {
-  console.error("Firestore Error:", error);
-
-  $("count").textContent =
-    "Firestore 오류: " + error.code;
-});
-}
-
-$("submitBtn").addEventListener("click", addMessage);
+// ==================================
+// 10. 실행
+// ==================================
 
 start();
+
 </script>
 
 </body>
