@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retro Guestbook 2.0</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px 10px;
+  background: #17152b;
+  font-family: "Courier New", monospace;
+  color: #29205b;
+}
+
+.window {
+  max-width: 650px;
+  margin: auto;
+  background: #eeeaff;
+  border: 4px ridge #aaa2d0;
+  box-shadow: 8px 8px #080817;
+}
+
+.titlebar {
+  padding: 12px;
+  background: linear-gradient(90deg,#302078,#8064c7);
+  color: white;
+  font-weight: bold;
+}
+
+.hero {
+  text-align: center;
+  padding: 25px 12px;
+  background: #d8d0ff;
+}
+
+.hero h1 {
+  font-size: 36px;
+  color: #452caa;
+}
+
+.marquee {
+  padding: 10px;
+  background: #20184e;
+  color: #ffe66d;
+  font-weight: bold;
+}
+
+section {
+  padding: 20px;
+  border-bottom: 2px dotted #9283c9;
+}
+
+input, textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 2px inset #aaa;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 100px;
+}
+
+button {
+  padding: 12px 18px;
+  background: #4933a0;
+  color: white;
+  border: 3px outset #a99ce8;
+  font-family: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+}
+
+.entry {
+  padding: 15px;
+  margin: 12px 0;
+  background: white;
+  border: 2px dashed #8977c7;
+  overflow-wrap: anywhere;
+}
+
+.entry small {
+  display: block;
+  color: #888;
+  margin-top: 5px;
+}
+
+.entry p {
+  white-space: pre-wrap;
+}
+
+footer {
+  padding: 20px;
+  text-align: center;
+  background: #302078;
+  color: #ffe66d;
+  font-size: 12px;
+}
+
+@media(max-width:480px) {
+  .hero h1 { font-size: 28px; }
+  section { padding: 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<main class="window">
+
+<header class="titlebar">
+★ RETRO GUESTBOOK 2.0 ★
+</header>
+
+<div class="hero">
+<h1>WELCOME!</h1>
+<p>★ 방문해 주셔서 감사합니다 ★</p>
+<div class="marquee">
+✨ PLEASE LEAVE A MESSAGE ✨
+</div>
+</div>
+
+<section>
+<h2>✉ 방명록 작성</h2>
+
+<input id="name" maxlength="30"
+placeholder="이름">
+
+<textarea id="message" maxlength="500"
+placeholder="메시지를 남겨주세요..."></textarea>
+
+<button id="submitBtn">WRITE MESSAGE ▶</button>
+<p id="status"></p>
+</section>
+
+<section>
+<h2>📖 VISITOR MESSAGES</h2>
+<p id="count">불러오는 중...</p>
+<div id="entries"></div>
+</section>
+
+<footer>
+★ THANK YOU FOR VISITING ★<br>
+RETRO GUESTBOOK 2.0
+</footer>
+
+</main>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getFirestore, collection, addDoc,
+  query, orderBy, limit, onSnapshot,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+import {
+  getAuth, signInAnonymously
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+firebaseConfig = {
+    apiKey: "AIzaSyAXlmmHB9vzh9pOkY3ZFHKFL72dTHEZ-Hs",
+    authDomain: "guestbook-669cd.firebaseapp.com",
+    projectId: "guestbook-669cd",
+    storageBucket: "guestbook-669cd.firebasestorage.app",
+    messagingSenderId: "940067292236",
+    appId: "1:940067292236:web:16aa7fff19e65dc16ee0e9",
+    measurementId: "G-VK0SKVTXD2"
+  };
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const guestbook = collection(db, "guestbook");
+
+const $ = id => document.getElementById(id);
+
+let ready = false;
+
+async function start() {
+  try {
+    await signInAnonymously(auth);
+    ready = true;
+    $("status").textContent = "★ SERVER CONNECTED";
+    loadMessages();
+  } catch (error) {
+    $("status").textContent = "연결 실패: " + error.message;
+  }
+}
+
+async function addMessage() {
+  const name = $("name").value.trim();
+  const message = $("message").value.trim();
+
+  if (!ready) {
+    $("status").textContent = "서버 연결을 기다려 주세요.";
+    return;
+  }
+
+  if (!name || !message) {
+    $("status").textContent = "이름과 내용을 입력하세요!";
+    return;
+  }
+
+  $("submitBtn").disabled = true;
+
+  try {
+    await addDoc(guestbook, {
+      name,
+      message,
+      createdAt: serverTimestamp()
+    });
+
+    $("name").value = "";
+    $("message").value = "";
+    $("status").textContent = "★ 등록 완료!";
+  } catch (error) {
+    $("status").textContent = "등록 실패: " + error.message;
+  } finally {
+    $("submitBtn").disabled = false;
+  }
+}
+
+function loadMessages() {
+  const q = query(
+    guestbook,
+    orderBy("createdAt", "desc"),
+    limit(50)
+  );
+
+  onSnapshot(q, snapshot => {
+    $("entries").replaceChildren();
+
+    $("count").textContent =
+      "VISITORS: " + snapshot.size;
+
+    if (snapshot.empty) {
+      $("entries").textContent =
+        "아직 방명록이 없습니다!";
+      return;
+    }
+
+    snapshot.forEach(doc => {
+      const data = doc.data();
+
+      const entry = document.createElement("article");
+      entry.className = "entry";
+
+      const author = document.createElement("strong");
+      author.textContent = "★ " + data.name;
+
+      const date = document.createElement("small");
+      date.textContent = data.createdAt
+        ? data.createdAt.toDate().toLocaleString("ko-KR")
+        : "시간 확인 중...";
+
+      const message = document.createElement("p");
+      message.textContent = data.message;
+
+      entry.append(author, date, message);
+      $("entries").appendChild(entry);
+    });
+  }, error => {
+    $("status").textContent =
+      "목록 오류: " + error.message;
+  });
+}
+
+$("submitBtn").addEventListener("click", addMessage);
+
+start();
+</script>
+
+</body>
+</html>
