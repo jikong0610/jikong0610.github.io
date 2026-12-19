@@ -299,10 +299,12 @@ function loadMessages() {
       entry.append(author, date, message);
       $("entries").appendChild(entry);
     });
-  }, error => {
-    $("status").textContent =
-      "목록 오류: " + error.message;
-  });
+    }, error => {
+  console.error("Firestore Error:", error);
+
+  $("count").textContent =
+    "Firestore 오류: " + error.code;
+});
 }
 
 $("submitBtn").addEventListener("click", addMessage);
