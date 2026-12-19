@@ -191,18 +191,41 @@ const $ = id => document.getElementById(id);
 
 let ready = false;
 
+
 async function start() {
+  const status = $("status");
+  const count = $("count");
+
   try {
-    await signInAnonymously(auth);
+    status.textContent = "① Firebase 초기화 완료";
+
+    count.textContent = "② 익명 로그인 중...";
+
+    await Promise.race([
+      signInAnonymously(auth),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(
+          new Error("로그인 시간 초과")
+        ), 10000)
+      )
+    ]);
+
     ready = true;
-    $("status").textContent = "SERVER CONNECTED";
+    status.textContent = "③ Firebase 인증 성공";
+
+    count.textContent = "④ 방명록 불러오는 중...";
+
     loadMessages();
+
   } catch (error) {
     console.error("Firebase Error:", error);
-    $("status").textContent =
-      error.code + " : " + error.message;
+
+    count.textContent = "불러오기 실패!";
+    status.textContent =
+      error.code || error.message;
   }
 }
+
 
 async function addMessage() {
   const name = $("name").value.trim();
